@@ -7,13 +7,12 @@ const ItemPedido = db.ItemPedido;
 const createItemPedido = async (req, res) => {
   try {
     const { pedidoId, produtoId, quantidade, precoUnitario } = req.body;
-    const novoItemPedido = await ItemPedido.create({
-      pedidoId,
-      produtoId,
-      quantidade,
-      precoUnitario
-    })
-    res.status(201).json(novoItemPedido);
+    const novoItemPedido = itemPedidoSchema.validate({ pedidoId, produtoId, quantidade, precoUnitario });
+    if (novoItemPedido.error) {
+      return res.status(400).json({ error: 'Erro ao criar pedido' });
+    }
+    const itemPedidoCriado = await criarItemPedido({ produtoId, pedidoId, quantidade, precoUnitario });
+    res.status(201).json(itemPedidoCriado);
   } catch (err) {
 
     return res.status(500).json({ "Este cliente ja existe ": err.message })
@@ -49,7 +48,7 @@ const getItemPedidobyId = async (req, res) => {
 
 const updateItemPedido = async (req, res) => {
   const { id } = req.params;
-  const [updated] = await ItemPedido.updateItemPedido(req.body, {
+  const [updated] = await ItemPedido.update(req.body, {
     where: { id: id }
   });
   try {

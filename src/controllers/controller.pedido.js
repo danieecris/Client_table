@@ -7,12 +7,14 @@ const {criarPedido} = require('../services/pedidoService')
 
 const createPedido = async (req, res) => {
     try{
-        const {clienteId, data, valorTotal} = req.body;
-        
-        const novoPedido = await criarPedido({ clienteId, data, valorTotal });
+        const { clienteId, itens, data, valorTotal, quantidade } = req.body;
+        const novoPedido = pedidoSchema.validate({ clienteId, itens, data, valorTotal, quantidade });
+        if (novoPedido.error){
+            return res.status(400).json({ error: 'Erro ao criar pedido' });
+        }
+        const pedidoCriado = await criarPedido({ clienteId, itens, data, valorTotal, quantidade });
+        res.status(201).json(pedidoCriado);
 
-        res.status(201).json(novoPedido);   
-    
     }catch(error){
         res.status(400).json({ error: 'Erro ao criar pedido' });
     }
